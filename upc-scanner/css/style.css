@@ -2686,3 +2686,245 @@ body.menu-open .menu-overlay {
         padding: 11px 14px;
     }
 }
+
+/* =========================================================
+   MASTER DATA - FULL WIDTH TABLE + RIGHT ALIGNED ICON ACTIONS
+   ========================================================= */
+
+/* Tabel Master Data harus memakai seluruh lebar area konten */
+#masterRows {
+    width: 100%;
+}
+
+#masterRows > .table {
+    width: 100%;
+    min-width: 560px;
+    table-layout: fixed;
+}
+
+/* Beri ruang yang proporsional untuk kolom data */
+#masterRows .table th:nth-child(1),
+#masterRows .table td:nth-child(1) {
+    width: 20%;
+}
+
+#masterRows .table th:nth-child(2),
+#masterRows .table td:nth-child(2) {
+    width: 12%;
+}
+
+#masterRows .table th:nth-child(3),
+#masterRows .table td:nth-child(3) {
+    width: auto;
+}
+
+/* Kolom aksi tetap menjadi table-cell agar tidak merusak lebar tabel */
+#masterRows .table th:last-child,
+#masterRows .table td.master-actions {
+    width: 104px;
+    text-align: right;
+    white-space: nowrap;
+    padding-right: 16px;
+}
+
+#masterRows .table td.master-actions {
+    display: table-cell;
+    vertical-align: middle;
+}
+
+.master-action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    margin: 0 0 0 8px;
+    border: 1px solid transparent;
+    border-radius: 11px;
+    cursor: pointer;
+    vertical-align: middle;
+    transition:
+        background-color 0.18s ease,
+        border-color 0.18s ease,
+        color 0.18s ease,
+        box-shadow 0.18s ease,
+        transform 0.18s ease;
+}
+
+.master-action-btn:first-child {
+    margin-left: 0;
+}
+
+.master-action-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(20, 40, 32, 0.1);
+}
+
+.master-action-btn:active {
+    transform: translateY(0);
+    box-shadow: none;
+}
+
+.master-action-btn:focus-visible {
+    outline: 3px solid rgba(25, 135, 84, 0.22);
+    outline-offset: 2px;
+}
+
+.master-action-icon {
+    display: block;
+    width: 17px;
+    height: 17px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.master-edit-btn {
+    color: #176b4a;
+    background: #edf8f2;
+    border-color: #d5eddf;
+}
+
+.master-edit-btn:hover {
+    color: #fff;
+    background: #176b4a;
+    border-color: #176b4a;
+}
+
+.master-delete-btn {
+    color: #c43d45;
+    background: #fff1f1;
+    border-color: #f6d6d7;
+}
+
+.master-delete-btn:hover {
+    color: #fff;
+    background: #d94b52;
+    border-color: #d94b52;
+}
+
+@media (max-width: 600px) {
+    #masterRows > .table {
+        min-width: 560px;
+    }
+
+    #masterRows .table th:last-child,
+    #masterRows .table td.master-actions {
+        width: 96px;
+        padding-right: 10px;
+    }
+
+    .master-action-btn {
+        width: 36px;
+        height: 36px;
+        margin-left: 5px;
+    }
+}
+
+/* Petugas: tata letak dan aksi mengikuti Master Data */
+#page-users .toolbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+#page-users #userSearch {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+#userRows .table {
+    width: 100%;
+    table-layout: fixed;
+}
+#userRows .table th:nth-child(1),
+#userRows .table td:nth-child(1) {
+    width: 22%;
+}
+#userRows .table th:nth-child(2),
+#userRows .table td:nth-child(2) {
+    width: 32%;
+}
+#userRows .table th:nth-child(3),
+#userRows .table td:nth-child(3) {
+    width: 18%;
+}
+#userRows .table th:nth-child(4),
+#userRows .table td:nth-child(4) {
+    width: 16%;
+}
+#userRows .table th.user-actions-heading,
+#userRows .table td.user-actions {
+    width: 112px;
+    text-align: right;
+    white-space: nowrap;
+    padding-right: 16px;
+}
+#userRows .table td.user-actions {
+    display: table-cell;
+    vertical-align: middle;
+}
+#userRows .master-action-btn {
+    width: 38px;
+    height: 38px;
+}
+@media (max-width: 640px) {
+    #page-users .toolbar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+    #page-users #userSearch,
+    #page-users #addUserBtn {
+        width: 100%;
+    }
+    #userRows .table {
+        min-width: 650px;
+    }
+}
+
+/* Tampilan halaman yang tidak memiliki izin akses */
+.content > [id^="page-"].access-denied {
+    position: relative;
+    isolation: isolate;
+    min-height: 260px;
+    overflow: hidden;
+    border-radius: var(--radius);
+}
+
+.content > [id^="page-"].access-denied > * {
+    filter: blur(5px);
+    pointer-events: none !important;
+    user-select: none !important;
+}
+
+.content > [id^="page-"].access-denied::before {
+    content: "";
+    position: absolute;
+    z-index: 5;
+    inset: 0;
+    background: rgba(246, 248, 247, 0.48);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+}
+
+.content > [id^="page-"].access-denied::after {
+    content: "🔒  Anda Tidak Memiliki Akses\A\A Halaman ini hanya dapat diakses oleh ADMIN.";
+    white-space: pre-line;
+    text-align: center;
+    line-height: 1.7;
+    font-size: 15px;
+    font-weight: 750;
+    color: var(--green-950);
+    position: absolute;
+    z-index: 6;
+    top: 50%;
+    left: 50%;
+    width: min(min(440px, calc(100% - 32px)), 92%);
+    transform: translate(-50%, -50%);
+    padding: 24px 28px;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.94);
+    box-shadow: var(--shadow);
+}

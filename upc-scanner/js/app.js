@@ -2,9 +2,9 @@ import { $, state } from "./state.js";
 
 import { startSession, login, logout, showLogin } from "./auth.js";
 
-import { loadMaster, renderMaster, openMaster, deleteMaster } from "./master.js";
+import { loadMaster, renderMaster, openMaster, editMaster, deleteMaster, changeMasterPage } from "./master.js";
 
-import { loadUsers, openUser, bindUserActions } from "./users.js";
+import { loadUsers, openUser, bindUserActions, filterUsers } from "./users.js";
 
 import { loadLog } from "./logs.js";
 
@@ -23,6 +23,13 @@ function closeMenu() {
 }
 
 function showPage(page) {
+    const isAdmin = String(state.me?.role || "").toUpperCase() === "ADMIN";
+    const petugasPages = ["packing", "loading", "matching"];
+
+    if (!isAdmin && !petugasPages.includes(page)) {
+        page = "packing";
+    }
+
     const pages = ["scan", "packing", "loading", "matching", "shipments", "master", "log", "users"];
 
     pages.forEach((name) => {
@@ -126,14 +133,27 @@ function bindEvents() {
     $("addMasterBtn")?.addEventListener("click", openMaster);
 
     $("masterRows")?.addEventListener("click", (event) => {
-        const button = event.target.closest("[data-delete-master]");
+        const editButton = event.target.closest("[data-edit-master]");
+        if (editButton) {
+            editMaster(editButton.dataset.editMaster);
+            return;
+        }
 
+        const button = event.target.closest("[data-delete-master]");
         if (button) {
             deleteMaster(button.dataset.deleteMaster);
+            return;
+        }
+
+        const pageButton = event.target.closest("[data-master-page]");
+        if (pageButton && !pageButton.disabled) {
+            changeMasterPage(pageButton.dataset.masterPage);
         }
     });
 
-    $("addUserBtn")?.addEventListener("click", openUser);
+    $("userSearch")?.addEventListener("input", (event) => filterUsers(event.target.value));
+
+    $("addUserBtn")?.addEventListener("click", () => openUser());
 
     $("logSearch")?.addEventListener("input", loadLog);
 
@@ -155,7 +175,7 @@ function bindEvents() {
 }
 
 window.addEventListener("app:ready", () => {
-    showPage("scan");
+    showPage(String(state.me?.role || "").toUpperCase() === "ADMIN" ? "scan" : "packing");
 });
 
 bindEvents();

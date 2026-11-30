@@ -18,8 +18,10 @@ export function enterApp() {
 
     $("sidebarUserRole").textContent = state.me?.role || "";
 
-    document.querySelectorAll(".admin-only").forEach((element) => {
-        element.classList.toggle("hidden", state.me?.role !== "ADMIN");
+    // Semua menu tetap ditampilkan untuk semua role.
+    // Pembatasan akses halaman ditangani oleh app.js dengan tampilan blur.
+    document.querySelectorAll(".nav button[data-page]").forEach((button) => {
+        button.classList.remove("hidden");
     });
 }
 
