@@ -717,6 +717,7 @@ nav.links a:hover::after {
 
 .catalogue-sidebar {
     min-width: 0;
+    min-height: 945px;
     position: sticky;
     top: 105px;
 }
@@ -1401,6 +1402,9 @@ footer ul li a:hover {
 @media (max-width: 900px) {
     .catalogue {
         padding: 58px 0 70px;
+    }
+    .catalogue-sidebar {
+        min-height: 0;
     }
     .catalogue-container {
         width: min(100% - 40px, 760px);
@@ -4835,4 +4839,13 @@ CSS 3D SHOWROOM - DISIMPAN / DINONAKTIFKAN SEMENTARA
     .contact-info > .contact-region {
         grid-row: 5;
     }
+}
+
+.catalogue-sidebar {
+    overflow: visible;
+    overscroll-behavior-y: auto;
+}
+
+.catalogue-grid {
+    overscroll-behavior-y: auto;
 }
