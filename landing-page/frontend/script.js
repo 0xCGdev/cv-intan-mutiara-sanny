@@ -58,6 +58,14 @@ if (catalogueGrid) {
     const catalogueContainer = catalogueGrid.closest(".catalogue-container");
     let activeCategory = "all";
     let activeSubcategory = "";
+    const randomOrder = new Map();
+    const shuffledCards = [...productCards];
+    for (let i = shuffledCards.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffledCards[i], shuffledCards[j]] = [shuffledCards[j], shuffledCards[i]];
+    }
+    shuffledCards.forEach((card, index) => randomOrder.set(card, index));
+    if (catalogueSort) catalogueSort.value = "random";
 
     const updateCatalogueViewport = () => {
         requestAnimationFrame(() => {
@@ -73,28 +81,21 @@ if (catalogueGrid) {
             const containerRect = catalogueContainer?.getBoundingClientRect();
             const gridOffset = containerRect ? Math.max(0, gridRect.top - containerRect.top) : 0;
             catalogueContainer?.style.setProperty("--catalogue-grid-offset", `${Math.ceil(gridOffset)}px`);
-            const scrollOffset = catalogueGrid.scrollTop;
-            const rows = [];
+            const rows = new Map();
 
             visibleCards.forEach((card) => {
-                const cardRect = card.getBoundingClientRect();
-                const rowTop = Math.round(cardRect.top - gridRect.top + scrollOffset);
-                let row = rows.find((item) => Math.abs(item.top - rowTop) <= 2);
-
-                if (!row) {
-                    row = { top: rowTop, bottom: 0 };
-                    rows.push(row);
-                }
-
-                row.bottom = Math.max(row.bottom, cardRect.bottom - gridRect.top + scrollOffset);
+                const cardTop = card.offsetTop;
+                const row = rows.get(cardTop) || { top: cardTop, bottom: 0 };
+                row.bottom = Math.max(row.bottom, cardTop + card.offsetHeight);
+                rows.set(cardTop, row);
             });
 
-            rows.sort((a, b) => a.top - b.top);
-
-            const lastVisibleRow = rows[Math.min(1, rows.length - 1)];
+            const orderedRows = Array.from(rows.values()).sort((a, b) => a.top - b.top);
+            const lastVisibleRow = orderedRows[Math.min(1, orderedRows.length - 1)];
             const gridStyle = window.getComputedStyle(catalogueGrid);
             const paddingBottom = parseFloat(gridStyle.paddingBottom) || 0;
-            const targetHeight = Math.ceil(lastVisibleRow.bottom + paddingBottom);
+            const gridContentOffset = catalogueGrid.offsetTop;
+            const targetHeight = Math.ceil(lastVisibleRow.bottom - gridContentOffset + paddingBottom);
 
             catalogueContainer?.style.setProperty("--catalogue-two-row-height", `${targetHeight}px`);
         });
@@ -125,17 +126,20 @@ if (catalogueGrid) {
             return isVisible;
         });
 
-        const sortValue = catalogueSort ? catalogueSort.value : "newest";
+        const sortValue = catalogueSort ? catalogueSort.value : "random";
         const sortedCards = [...visibleCards];
+        const getProductCode = (card) => (card.dataset.product || "").trim();
         sortedCards.sort((a, b) => {
             const nameA = (a.dataset.name || "").toLocaleLowerCase();
             const nameB = (b.dataset.name || "").toLocaleLowerCase();
-            const dateA = Number(a.dataset.date || 0);
-            const dateB = Number(b.dataset.date || 0);
-            if (sortValue === "oldest") return dateA - dateB;
+            const codeA = getProductCode(a);
+            const codeB = getProductCode(b);
+            const codeComparison = codeA.localeCompare(codeB, undefined, { numeric: true, sensitivity: "base" });
+            if (sortValue === "code-asc") return codeComparison;
+            if (sortValue === "code-desc") return -codeComparison;
             if (sortValue === "az") return nameA.localeCompare(nameB);
             if (sortValue === "za") return nameB.localeCompare(nameA);
-            return dateB - dateA;
+            return randomOrder.get(a) - randomOrder.get(b);
         });
         sortedCards.forEach((card) => catalogueGrid.appendChild(card));
         updateCatalogueViewport();
