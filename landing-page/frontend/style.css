@@ -2829,6 +2829,10 @@ body.detail-modal-open {
     transition: transform 0.2s ease;
 }
 
+.catalogue-sidebar .category-parent.others-category::after {
+    content: none;
+}
+
 .catalogue-sidebar .category-group.is-expanded .category-parent::after {
     content: "−";
 }
